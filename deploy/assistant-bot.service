@@ -1,0 +1,21 @@
+# Exemple de service systemd pour la VM Google Cloud.
+# Remplace USER et le chemin par les tiens, puis :
+#   sudo cp deploy/assistant-bot.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now assistant-bot
+
+[Unit]
+Description=Assistant personnel (bot Telegram)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=USER
+WorkingDirectory=/home/USER/assistant
+ExecStart=/home/USER/assistant/.venv/bin/python bot.py
+Restart=always
+RestartSec=10
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

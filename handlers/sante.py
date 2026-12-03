@@ -1,9 +1,12 @@
-"""Rappel santé (ton traitement) : question à 11h, relance toutes les heures jusqu'à confirmation."""
+"""Rappel santé : question à 11h, relance toutes les heures jusqu'à confirmation.
+
+Le nom du traitement vient du .env (NOM_TRAITEMENT) : il n'apparaît pas dans le code.
+"""
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import CallbackQueryHandler, CommandHandler
 
-from config import HEURE_SANTE, OWNER_ID, RELANCE_SANTE_HEURE_MAX, RELANCE_SANTE_S
-from utils import envoyer, maintenant
+from config import HEURE_SANTE, NOM_TRAITEMENT, OWNER_ID, RELANCE_SANTE_HEURE_MAX, RELANCE_SANTE_S
+from utils import envoyer, esc_md, maintenant
 
 JOB_RELANCE = "relance_sante"
 
@@ -18,7 +21,11 @@ async def _poser_la_question(context):
         InlineKeyboardButton("Oui ✅", callback_data="sante_oui"),
         InlineKeyboardButton("Non ⏳", callback_data="sante_non"),
     ]])
-    await envoyer(context.bot, OWNER_ID, "💊 **Rappel santé**\n\nAs-tu pris ton traitement ?", reply_markup=clavier)
+    await envoyer(
+        context.bot, OWNER_ID,
+        f"💊 **Rappel santé**\n\nAs-tu pris {esc_md(NOM_TRAITEMENT)} ?",
+        reply_markup=clavier,
+    )
 
 
 async def _relance(context):
@@ -43,7 +50,7 @@ async def bouton_sante(update, context):
     await query.answer()
     if query.data == "sante_oui":
         _arreter_relances(context.job_queue)
-        await query.edit_message_text("✅ C'est noté ! ton traitement pris. Prochain rappel demain à 11 h.")
+        await query.edit_message_text(f"✅ C'est noté ! {NOM_TRAITEMENT} pris. Prochain rappel demain à 11 h.")
     elif query.data == "sante_non":
         await query.edit_message_text("⏳ Entendu. Je te redemanderai dans 1 heure.")
 
